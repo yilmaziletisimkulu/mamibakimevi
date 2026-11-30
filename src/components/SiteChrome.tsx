@@ -5,7 +5,7 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { getMessages, tPath } from "@/lib/i18n";
 import type { Locale } from "@/lib/constants";
 
-export function Header({ locale }: { locale: Locale }) {
+export function Header({ locale, isAdmin = false }: { locale: Locale; isAdmin?: boolean }) {
   const t = getMessages(locale);
   const [open, setOpen] = useState(false);
 
@@ -37,9 +37,15 @@ export function Header({ locale }: { locale: Locale }) {
         {/* Sağ alan */}
         <div className="flex items-center gap-2">
           <LanguageSwitcher locale={locale} />
-          <Link className="btn-primary hidden px-4 py-1.5 text-sm md:inline-flex" href={tPath(locale, "/apply")}>
-            {t.nav.apply}
-          </Link>
+          {/* Admin girişliyse dashboard kısayolu */}
+          {isAdmin && (
+            <Link
+              href="/admin"
+              className="hidden items-center gap-1 rounded-lg border border-teal/30 px-3 py-1.5 text-xs font-semibold text-teal-dark hover:bg-teal/10 md:flex"
+            >
+              🏠 Dashboard
+            </Link>
+          )}
           {/* Hamburger */}
           <button
             className="flex h-9 w-9 flex-col items-center justify-center gap-1.5 rounded-lg md:hidden"
@@ -67,12 +73,21 @@ export function Header({ locale }: { locale: Locale }) {
             </Link>
           ))}
           <Link
-            className="btn-primary mt-4 block w-full text-center text-sm"
+            className="btn-primary btn-pulse mt-4 block w-full text-center text-sm"
             href={tPath(locale, "/apply")}
             onClick={() => setOpen(false)}
           >
             {t.nav.apply}
           </Link>
+          {isAdmin && (
+            <Link
+              href="/admin"
+              className="mt-2 block rounded-lg border border-teal/30 py-2 text-center text-sm font-semibold text-teal-dark"
+              onClick={() => setOpen(false)}
+            >
+              🏠 Dashboard
+            </Link>
+          )}
         </nav>
       )}
     </header>

@@ -2,14 +2,13 @@ import Link from "next/link";
 import { adminLogout } from "@/app/actions";
 
 const LINKS = [
-  ["Özet", "/admin"],
-  ["Başvurular", "/admin/applications"],
-  ["Bakıcılar", "/admin/caregivers"],
-  ["İletişim talepleri", "/admin/requests"],
-  ["Bakıcı Arıyorum", "/admin/jobs"],
-  ["Kullanıcılar", "/admin/users"],
-  ["Şikayetler", "/admin/complaints"],
-  ["Ayarlar", "/admin/settings"],
+  ["📋 Başvurular", "/admin/applications"],
+  ["👥 Bakıcılar", "/admin/caregivers"],
+  ["💬 İletişim talepleri", "/admin/requests"],
+  ["📌 Bakıcı Arıyorum", "/admin/jobs"],
+  ["👤 Kullanıcılar", "/admin/users"],
+  ["🚨 Şikayetler", "/admin/complaints"],
+  ["⚙️ Ayarlar", "/admin/settings"],
 ] as const;
 
 export function AdminNav() {
@@ -18,7 +17,14 @@ export function AdminNav() {
       <Link href="/admin" className="font-serif text-2xl">
         Mami Admin
       </Link>
-      <nav className="mt-6 flex flex-wrap gap-2 md:flex-col">
+      {/* Dashboard kısayolu */}
+      <Link
+        href="/admin"
+        className="mt-4 flex items-center gap-2 rounded-lg bg-white/15 px-3 py-2 text-sm font-semibold hover:bg-white/25"
+      >
+        🏠 Dashboard
+      </Link>
+      <nav className="mt-3 flex flex-wrap gap-2 md:flex-col">
         {LINKS.map(([label, href]) => (
           <Link key={href} href={href} className="rounded-lg px-3 py-2 text-sm hover:bg-white/10">
             {label}

@@ -20,14 +20,6 @@ export const COMPLAINT_STATUSES = ["NEW", "REVIEWED", "RESOLVED", "DISMISSED"] a
 export const JOB_STATUSES = ["DRAFT", "PENDING", "PUBLISHED", "CLOSED"] as const;
 
 export const CITIES: Record<string, string[]> = {
-  İstanbul: [
-    "Kadıköy", "Üsküdar", "Beşiktaş", "Şişli", "Bakırköy",
-    "Ataşehir", "Maltepe", "Pendik", "Sarıyer", "Fatih",
-    "Beylikdüzü", "Başakşehir",
-  ],
-  Ankara: ["Çankaya", "Keçiören", "Yenimahalle", "Mamak", "Etimesgut", "Sincan"],
-  İzmir: ["Konak", "Karşıyaka", "Bornova", "Buca", "Çiğli", "Balçova"],
-  Antalya: ["Muratpaşa", "Konyaaltı", "Kepez", "Alanya", "Manavgat"],
   Konya: [
     "Selçuklu", "Meram", "Karatay", "Akşehir", "Beyşehir",
     "Ereğli", "Ilgın", "Kadınhanı", "Kulu", "Sarayönü",
@@ -37,9 +29,10 @@ export const CITIES: Record<string, string[]> = {
     "Halkapınar", "Hüyük", "Karapınar", "Taşkent", "Tuzlukçu",
     "Yalıhüyük",
   ],
-  Mersin: ["Yenişehir", "Mezitli", "Toroslar"],
 };
 
+// Konya dışındaki şehirlerden başvuran bakıcılar için sabit liste yok;
+// başvuru formunda serbest metin olarak girilir.
 export const CITY_NAMES = Object.keys(CITIES);
 
 // Şehir → İlçe → Mahalle (3. seviye)
