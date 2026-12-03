@@ -1,5 +1,44 @@
+import Link from "next/link";
 import { saveJob, setJobStatus } from "@/app/actions";
 import { prisma } from "@/lib/prisma";
+import { parseList } from "@/lib/files";
+import { CARE_TYPES, WORK_TYPES } from "@/lib/constants";
+
+const CARE_LABELS: Record<string, string> = {
+  ELDERLY: "Yaşlı bakımı",
+  PATIENT: "Hasta bakımı",
+  ALZHEIMER: "Alzheimer / demans",
+  DISABILITY: "Engelli bakımı",
+  POST_OP: "Ameliyat sonrası",
+  PALLIATIVE: "Palyatif bakım",
+};
+
+const WORK_LABELS: Record<string, string> = {
+  LIVE_IN: "Yatılı",
+  DAYTIME: "Gündüzlü",
+  HOURLY: "Saatlik",
+  FLEXIBLE: "Esnek",
+};
+
+function JobTypes({ careTypes, workTypes }: { careTypes: string | null; workTypes: string | null }) {
+  const cts = parseList(careTypes).filter((c) => (CARE_TYPES as readonly string[]).includes(c));
+  const wts = parseList(workTypes).filter((w) => (WORK_TYPES as readonly string[]).includes(w));
+  if (cts.length === 0 && wts.length === 0) return null;
+  return (
+    <div className="mt-2 flex flex-wrap gap-1">
+      {cts.map((c) => (
+        <span key={c} className="rounded-full bg-teal/10 px-2.5 py-0.5 text-xs font-semibold text-teal">
+          {CARE_LABELS[c] || c}
+        </span>
+      ))}
+      {wts.map((w) => (
+        <span key={w} className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+          {WORK_LABELS[w] || w}
+        </span>
+      ))}
+    </div>
+  );
+}
 
 function statusBadge(status: string) {
   const map: Record<string, string> = {
@@ -68,14 +107,20 @@ export default async function JobsAdminPage() {
                   <div>
                     <div className="flex items-center gap-2">
                       {statusBadge(j.status)}
-                      <p className="font-semibold text-lg">{j.title}</p>
+                      <Link href={`/admin/jobs/${j.id}`} className="font-semibold text-lg text-teal hover:underline">
+                        {j.title}
+                      </Link>
                     </div>
                     <p className="text-sm text-muted mt-1">
                       {j.city}{j.district ? ` / ${j.district}` : ""}{j.neighbourhood ? ` / ${j.neighbourhood}` : ""}
                       {" · "}
                       {new Date(j.createdAt).toLocaleString("tr-TR")}
                     </p>
+                    <JobTypes careTypes={j.careTypes} workTypes={j.workTypes} />
                     <p className="text-sm mt-2 whitespace-pre-wrap line-clamp-3">{j.description}</p>
+                    <Link href={`/admin/jobs/${j.id}`} className="mt-1 inline-block text-xs font-semibold text-teal hover:underline">
+                      Detayı aç / düzenle →
+                    </Link>
                   </div>
                   <div className="flex flex-col items-end gap-1 text-sm">
                     <div>
@@ -164,13 +209,16 @@ export default async function JobsAdminPage() {
                 <div>
                   <div className="flex items-center gap-2">
                     {statusBadge(j.status)}
-                    <p className="font-semibold">{j.title}</p>
+                    <Link href={`/admin/jobs/${j.id}`} className="font-semibold text-teal hover:underline">
+                      {j.title}
+                    </Link>
                   </div>
                   <p className="text-sm text-muted mt-1">
                     {j.city}{j.district ? ` / ${j.district}` : ""}
                     {j.firstName ? ` · ${j.firstName}` : ""}
                     {j.phone ? ` · ☎ ${j.phone}` : ""}
                   </p>
+                  <JobTypes careTypes={j.careTypes} workTypes={j.workTypes} />
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <form action={setJobStatus}>
@@ -263,12 +311,15 @@ export default async function JobsAdminPage() {
                   <div>
                     <div className="flex items-center gap-2">
                       {statusBadge(j.status)}
-                      <p className="font-semibold">{j.title}</p>
+                      <Link href={`/admin/jobs/${j.id}`} className="font-semibold text-teal hover:underline">
+                        {j.title}
+                      </Link>
                     </div>
                     <p className="text-sm text-muted mt-1">
                       {j.city}{j.district ? ` / ${j.district}` : ""}
                       {j.firstName ? ` · ${j.firstName}` : ""}
                     </p>
+                    <JobTypes careTypes={j.careTypes} workTypes={j.workTypes} />
                     {j.rejectionReason && (
                       <p className="text-xs text-terracotta mt-1">
                         Red sebebi: {j.rejectionReason}

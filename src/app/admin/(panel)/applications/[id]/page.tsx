@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { setApplicationStatus } from "@/app/actions";
-import { parseList, sentenceCase } from "@/lib/files";
+import { ageFromYear, parseList, sentenceCase } from "@/lib/files";
 import { prisma } from "@/lib/prisma";
 
 const STATUS_LABEL: Record<string, string> = {
@@ -61,6 +61,8 @@ export default async function ApplicationDetail({
         <p><b>WhatsApp:</b> {c.whatsapp || "—"}</p>
         <p><b>E-posta:</b> {c.email}</p>
         <p><b>Konum:</b> {c.city} / {c.district}{c.neighbourhood ? ` / ${c.neighbourhood}` : ""}</p>
+        <p><b>Cinsiyet:</b> {c.gender === "MALE" ? "Erkek" : c.gender === "FEMALE" ? "Kadın" : c.gender}</p>
+        <p><b>Yaş:</b> {c.birthYear ? `${ageFromYear(c.birthYear)} (${c.birthYear})` : "—"}</p>
         <p><b>Diller:</b> {parseList(c.languages).join(", ")}</p>
         <p><b>Bakım türleri:</b> {parseList(c.careTypes).join(", ")}</p>
         <p><b>Çalışma tercihi:</b> {parseList(c.workTypes).join(", ")}</p>

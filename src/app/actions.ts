@@ -338,13 +338,27 @@ export async function saveJob(formData: FormData) {
     email: String(formData.get("email") || "") || null,
     rejectionReason: String(formData.get("rejectionReason") || "") || null,
     status,
-    publishedAt: status === "PUBLISHED" ? new Date() : null,
   };
   if (id) {
-    await prisma.jobPosting.update({ where: { id }, data });
+    const existing = await prisma.jobPosting.findUnique({
+      where: { id },
+      select: { publishedAt: true },
+    });
+    await prisma.jobPosting.update({
+      where: { id },
+      data: {
+        ...data,
+        // Yayına alınırken mevcut yayın tarihi korunur; yayında değilse temizlenir.
+        publishedAt: status === "PUBLISHED" ? existing?.publishedAt ?? new Date() : null,
+      },
+    });
   } else {
     await prisma.jobPosting.create({
-      data: { ...data, applicationLocale: (formData.get("locale") as string | undefined) || "tr" },
+      data: {
+        ...data,
+        publishedAt: status === "PUBLISHED" ? new Date() : null,
+        applicationLocale: (formData.get("locale") as string | undefined) || "tr",
+      },
     });
   }
   redirect("/admin/jobs");
@@ -411,7 +425,7 @@ export async function setJobStatus(formData: FormData) {
     where: { id },
     data: {
       status: next,
-      rejectionReason: next === "CLOSED" ? rejectionReason : null,
+      rejectionReason,
       publishedAt: next === "PUBLISHED" ? new Date() : undefined,
     },
   });
