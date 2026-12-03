@@ -66,6 +66,35 @@ export async function saveFile(
   };
 }
 
+// storedPath tam bir Supabase public/signed URL olduğu için object anahtarını URL'den çıkarırız.
+function extractObjectKey(url: string | null | undefined, bucket: string): string | null {
+  if (!url) return null;
+  for (const marker of [
+    `/storage/v1/object/public/${bucket}/`,
+    `/storage/v1/object/sign/${bucket}/`,
+  ]) {
+    const idx = url.indexOf(marker);
+    if (idx !== -1) {
+      return decodeURIComponent(url.slice(idx + marker.length).split("?")[0]);
+    }
+  }
+  return null;
+}
+
+// Supabase Storage'dan verilen URL'lere karşılık gelen dosyaları siler.
+export async function deleteStoredFiles(
+  bucket: string,
+  urls: (string | null | undefined)[],
+): Promise<void> {
+  const keys = urls
+    .map((u) => extractObjectKey(u, bucket))
+    .filter((k): k is string => !!k);
+  if (keys.length === 0) return;
+
+  const { error } = await getSupabaseAdmin().storage.from(bucket).remove(keys);
+  if (error) throw new Error(`Supabase Storage delete failed: ${error.message}`);
+}
+
 export function parseList(value: string | null | undefined): string[] {
   if (!value) return [];
   try {

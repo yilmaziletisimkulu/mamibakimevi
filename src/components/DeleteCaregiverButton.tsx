@@ -7,7 +7,7 @@ export function DeleteCaregiverButton({ id, name }: { id: string; name: string }
     <form
       action={deleteCaregiver}
       onSubmit={(e) => {
-        if (!confirm(`${name} profilini silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.`)) {
+        if (!confirm(`${name} profilini, yüklenen tüm dosyalarını ve varsa hesabını silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.`)) {
           e.preventDefault();
         }
       }}

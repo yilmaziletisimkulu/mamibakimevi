@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { saveFile, PUBLIC_UPLOAD, PRIVATE_UPLOAD, sentenceCase } from "@/lib/files";
+import { saveFile, deleteStoredFiles, PUBLIC_UPLOAD, PRIVATE_UPLOAD, sentenceCase } from "@/lib/files";
 import { localeFromParam } from "@/lib/i18n";
 import { notifyAdminWhatsApp } from "@/lib/whatsapp";
 import { requireAdmin, createAdminSession, destroyAdminSession } from "@/lib/auth";
@@ -221,6 +221,30 @@ export async function toggleFeatured(formData: FormData) {
 export async function deleteCaregiver(formData: FormData) {
   await requireAdmin();
   const id = String(formData.get("id"));
+
+  const caregiver = await prisma.caregiver.findUnique({
+    where: { id },
+    include: { documents: { select: { storedPath: true } } },
+  });
+  if (!caregiver) redirect("/admin/caregivers");
+
+  // Storage'daki dosyaları (fotoğraf + belgeler) temizle. Başarısız olsa da DB kaydı silinir.
+  try {
+    await deleteStoredFiles(PUBLIC_UPLOAD, [caregiver.photoPath]);
+    await deleteStoredFiles(PRIVATE_UPLOAD, caregiver.documents.map((d) => d.storedPath));
+  } catch (err) {
+    console.error("[deleteCaregiver] Storage temizliği başarısız:", err);
+  }
+
+  // Bağlı kullanıcı hesabı varsa onu da sil (ilişki SetNull olur, ardından profil silinir).
+  if (caregiver.userId) {
+    try {
+      await prisma.user.delete({ where: { id: caregiver.userId } });
+    } catch (err) {
+      console.error("[deleteCaregiver] Kullanıcı hesabı silinemedi:", err);
+    }
+  }
+
   await prisma.caregiver.delete({ where: { id } });
   redirect("/admin/caregivers");
 }
