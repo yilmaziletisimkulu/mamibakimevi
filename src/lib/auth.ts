@@ -46,7 +46,14 @@ export async function isAdmin() {
   const [b64, sig] = raw.split(".");
   if (!b64 || !sig) return false;
   const payload = Buffer.from(b64, "base64url").toString("utf8");
-  const expected = sign(payload);
+  let expected: string;
+  try {
+    expected = sign(payload);
+  } catch (e) {
+    // ADMIN_SECRET eksik/geçersizse paneli çökertmek yerine oturumu reddet.
+    console.error("[auth] ADMIN_SECRET yapılandırma hatası:", e);
+    return false;
+  }
   try {
     const a = Buffer.from(sig);
     const b = Buffer.from(expected);

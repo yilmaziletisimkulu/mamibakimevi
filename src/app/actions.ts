@@ -175,7 +175,13 @@ export async function adminLogin(formData: FormData) {
   }
   const ok = await bcrypt.compare(password, user.passwordHash);
   if (!ok) redirect("/admin/login?error=1");
-  await createAdminSession();
+  try {
+    await createAdminSession();
+  } catch (e) {
+    // ADMIN_SECRET eksik/geçersizse oturum oluşturulamaz.
+    console.error("[auth] Oturum oluşturulamadı:", e);
+    redirect("/admin/login?error=1");
+  }
   redirect("/admin");
 }
 
