@@ -4,17 +4,25 @@ import bcrypt from "bcryptjs";
 const prisma = new PrismaClient();
 
 async function main() {
-  const passwordHash = await bcrypt.hash("Admin123!", 10);
-  await prisma.user.upsert({
-    where: { email: "admin@mamibakimevi.com" },
-    update: { passwordHash, role: "ADMIN" },
-    create: {
-      email: "admin@mamibakimevi.com",
-      name: "Mami Admin",
-      role: "ADMIN",
-      passwordHash,
-    },
-  });
+  // Admin şifresi koda gömülmez; ADMIN_PASSWORD ortam değişkeninden okunur.
+  const adminPassword = process.env.ADMIN_PASSWORD;
+  if (adminPassword) {
+    const passwordHash = await bcrypt.hash(adminPassword, 10);
+    await prisma.user.upsert({
+      where: { email: "admin@mamibakimevi.com" },
+      update: { passwordHash, role: "ADMIN" },
+      create: {
+        email: "admin@mamibakimevi.com",
+        name: "Mami Admin",
+        role: "ADMIN",
+        passwordHash,
+      },
+    });
+  } else {
+    console.warn(
+      "⚠ ADMIN_PASSWORD tanımlı değil; admin kullanıcısı oluşturulmadı/güncellenmedi.",
+    );
+  }
 
   await prisma.setting.upsert({
     where: { key: "whatsappEnabled" },
@@ -27,7 +35,15 @@ async function main() {
     create: { key: "whatsappPhone", value: "" },
   });
 
-  await prisma.caregiver.deleteMany();
+  // Yıkıcı örnek-veri temizliği yalnızca açıkça izin verildiğinde çalışır.
+  // Prod verisini kazara silmemek için varsayılan olarak kapalıdır.
+  if (process.env.ALLOW_SEED_WIPE === "true") {
+    await prisma.caregiver.deleteMany();
+  } else {
+    console.warn(
+      "⚠ ALLOW_SEED_WIPE=true değil; mevcut bakıcı verileri temizlenmedi (örnek kayıtlar eklenmiş olabilir).",
+    );
+  }
 
   const approved = await prisma.caregiver.create({
     data: {

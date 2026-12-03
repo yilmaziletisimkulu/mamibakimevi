@@ -6,6 +6,7 @@ import { saveFile, PUBLIC_UPLOAD, PRIVATE_UPLOAD, sentenceCase } from "@/lib/fil
 import { localeFromParam } from "@/lib/i18n";
 import { notifyAdminWhatsApp } from "@/lib/whatsapp";
 import { requireAdmin, createAdminSession, destroyAdminSession } from "@/lib/auth";
+import { isHoneypotFilled, isRateLimited } from "@/lib/anti-spam";
 import bcrypt from "bcryptjs";
 
 function asList(form: FormData, key: string) {
@@ -14,6 +15,9 @@ function asList(form: FormData, key: string) {
 
 export async function submitApplication(formData: FormData) {
   const locale = localeFromParam(String(formData.get("locale") || "tr"));
+  // Honeypot dolu ise bot: sessizce başarı sayfasına yönlendir, kayıt oluşturma.
+  if (isHoneypotFilled(formData)) redirect(`/${locale}/apply/success`);
+  if (await isRateLimited()) redirect(`/${locale}/apply?error=1`);
   const firstName = String(formData.get("firstName") || "").trim();
   const lastName = String(formData.get("lastName") || "").trim();
   const email = String(formData.get("email") || "").trim();
@@ -97,6 +101,8 @@ export async function submitApplication(formData: FormData) {
 export async function submitContactRequest(formData: FormData) {
   const locale = localeFromParam(String(formData.get("locale") || "tr"));
   const caregiverId = String(formData.get("caregiverId") || "");
+  if (isHoneypotFilled(formData)) redirect(`/${locale}/contact/${caregiverId}/success`);
+  if (await isRateLimited()) redirect(`/${locale}/contact/${caregiverId}?error=1`);
   const seekerName = String(formData.get("seekerName") || "").trim();
   const seekerPhone = String(formData.get("seekerPhone") || "").trim();
   const message = String(formData.get("message") || "").trim();
@@ -145,6 +151,8 @@ export async function submitContactRequest(formData: FormData) {
 
 export async function submitComplaint(formData: FormData) {
   const locale = localeFromParam(String(formData.get("locale") || "tr"));
+  if (isHoneypotFilled(formData)) redirect(`/${locale}/complaint?ok=1`);
+  if (await isRateLimited()) redirect(`/${locale}/complaint?error=1`);
   await prisma.complaint.create({
     data: {
       reporterName: String(formData.get("reporterName") || "").trim(),
@@ -338,6 +346,8 @@ export async function saveJob(formData: FormData) {
 
 export async function submitJobPosting(formData: FormData) {
   const locale = localeFromParam(String(formData.get("locale") || "tr"));
+  if (isHoneypotFilled(formData)) redirect(`/${locale}/jobs?ok=1`);
+  if (await isRateLimited()) redirect(`/${locale}/jobs?error=1`);
   const title = String(formData.get("title") || "").trim();
   const city = String(formData.get("city") || "").trim();
   const firstName = String(formData.get("firstName") || "").trim();

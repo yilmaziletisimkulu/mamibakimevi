@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { PageBanner } from "@/components/PageBanner";
 import { CityDistrictFields } from "@/components/CityDistrictFields";
 import { PhoneInput } from "@/components/PhoneInput";
+import { HoneypotField } from "@/components/HoneypotField";
 import { submitJobPosting } from "@/app/actions";
 import { CARE_TYPES, WORK_TYPES } from "@/lib/constants";
 
@@ -110,6 +111,7 @@ export default async function JobsPage({
 
         <form action={submitJobPosting} className="grid gap-4 md:grid-cols-2">
           <input type="hidden" name="locale" value={locale} />
+          <HoneypotField />
 
           <label className="field md:col-span-2">
             {t.jobs.postTitle}

@@ -1,17 +1,18 @@
 import { submitComplaint } from "@/app/actions";
 import { localeFromParam, getMessages } from "@/lib/i18n";
 import { PageBanner } from "@/components/PageBanner";
+import { HoneypotField } from "@/components/HoneypotField";
 
 export default async function ComplaintPage({
   params,
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ ok?: string }>;
+  searchParams: Promise<{ ok?: string; error?: string }>;
 }) {
   const locale = localeFromParam((await params).locale);
   const t = getMessages(locale);
-  const { ok } = await searchParams;
+  const { ok, error } = await searchParams;
   return (
     <div className="mx-auto max-w-xl px-4 py-12">
       <PageBanner
@@ -21,8 +22,16 @@ export default async function ComplaintPage({
         subtitle={t.complaint.subtitle}
       />
       {ok ? <p className="mt-4 text-teal">{t.complaint.success}</p> : null}
+      {error ? (
+        <p className="mt-4 text-terracotta">
+          {locale === "ru"
+            ? "Слишком много запросов. Пожалуйста, подождите немного и попробуйте снова."
+            : "Çok fazla istek gönderdiniz. Lütfen biraz bekleyip tekrar deneyin."}
+        </p>
+      ) : null}
       <form action={submitComplaint} className="card mt-8 space-y-4 p-6">
         <input type="hidden" name="locale" value={locale} />
+        <HoneypotField />
         <label className="field">
           {t.complaint.name}
           <input className="input" name="reporterName" required />

@@ -2,6 +2,7 @@ import { submitApplication } from "@/app/actions";
 import { CityDistrictFields } from "@/components/CityDistrictFields";
 import { PhoneInput } from "@/components/PhoneInput";
 import { PageBanner } from "@/components/PageBanner";
+import { HoneypotField } from "@/components/HoneypotField";
 import { CARE_TYPES, GENDERS, LANGUAGES, WORK_TYPES } from "@/lib/constants";
 import { localeFromParam, getMessages } from "@/lib/i18n";
 
@@ -28,6 +29,7 @@ export default async function ApplyPage({
       {error ? <p className="mt-4 text-terracotta">{t.apply.error}</p> : null}
       <form action={submitApplication} className="card mt-8 space-y-5 p-6" encType="multipart/form-data">
         <input type="hidden" name="locale" value={locale} />
+        <HoneypotField />
         <div className="grid gap-4 md:grid-cols-2">
           <label className="field">
             {t.apply.firstName}

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { submitContactRequest } from "@/app/actions";
 import { CityDistrictFields } from "@/components/CityDistrictFields";
 import { PageBanner } from "@/components/PageBanner";
+import { HoneypotField } from "@/components/HoneypotField";
 import { localeFromParam, getMessages } from "@/lib/i18n";
 import { prisma } from "@/lib/prisma";
 
@@ -81,6 +82,7 @@ export default async function ContactPage({
       <form action={submitContactRequest} className="card space-y-4 p-6">
         <input type="hidden" name="locale" value={locale} />
         <input type="hidden" name="caregiverId" value={caregiver.id} />
+        <HoneypotField />
         <label className="field">
           {t.contact.name}
           <input className="input" name="seekerName" required />

@@ -3,7 +3,13 @@ import bcrypt from '../node_modules/bcryptjs/index.js';
 
 const prisma = new PrismaClient();
 
-const hash = await bcrypt.hash('Admin123!', 10);
+const password = process.env.ADMIN_PASSWORD;
+if (!password) {
+  console.error('❌ ADMIN_PASSWORD env değişkeni tanımlı değil. .env dosyanıza ekleyin.');
+  process.exit(1);
+}
+
+const hash = await bcrypt.hash(password, 10);
 const user = await prisma.user.upsert({
   where: { email: 'admin@mamibakimevi.com' },
   update: { passwordHash: hash, role: 'ADMIN' },

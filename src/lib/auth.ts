@@ -6,7 +6,15 @@ const COOKIE = "mami_admin";
 const WEEK = 7 * 24 * 60 * 60 * 1000;
 
 function secret() {
-  return process.env.ADMIN_SECRET || "dev-mami-bakimevi-secret-change-me";
+  const value = process.env.ADMIN_SECRET;
+  if (value) return value;
+  // Production'da sabit/boş secret kullanmak cookie sahteciliğine yol açar.
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(
+      "ADMIN_SECRET tanımlı değil. Production ortamında güçlü ve benzersiz bir ADMIN_SECRET zorunludur.",
+    );
+  }
+  return "dev-mami-bakimevi-secret-change-me";
 }
 
 function sign(payload: string) {
@@ -20,6 +28,7 @@ export async function createAdminSession() {
   jar.set(COOKIE, value, {
     httpOnly: true,
     sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
     path: "/",
     maxAge: WEEK / 1000,
   });

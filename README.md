@@ -21,7 +21,6 @@ Açılan adres: [http://localhost:3000](http://localhost:3000) (Türkçe `/tr`, 
 
 - Adres: `/admin/login`
 - E-posta: `admin@mamibakimevi.com`
-- Şifre: `Admin123!`
 
 ## Akış
 
